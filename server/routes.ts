@@ -210,6 +210,36 @@ export async function registerRoutes(app: Express): Promise<Server> {
       const encryptedToken = messagingService.encrypt(validatedData.token);
       const webhookUrl = messagingService.generateWebhookUrl(platform, req.user!.id);
 
+      // Register webhook with platform API
+      let webhookRegistered = false;
+      try {
+        switch (platform) {
+          case 'telegram':
+            webhookRegistered = await messagingService.registerTelegramWebhook(encryptedToken, webhookUrl);
+            break;
+          case 'whatsapp':
+            if (platform === 'whatsapp' && validatedData.settings && 'phoneNumberId' in validatedData.settings) {
+              webhookRegistered = await messagingService.registerWhatsAppWebhook(
+                encryptedToken, 
+                validatedData.settings.phoneNumberId, 
+                webhookUrl
+              );
+            }
+            break;
+          case 'instagram':
+            if (platform === 'instagram' && validatedData.settings && 'pageId' in validatedData.settings) {
+              webhookRegistered = await messagingService.registerInstagramWebhook(
+                encryptedToken, 
+                validatedData.settings.pageId, 
+                webhookUrl
+              );
+            }
+            break;
+        }
+      } catch (webhookError) {
+        console.error(`Webhook registration failed for ${platform}:`, webhookError);
+      }
+
       const existingConfig = await storage.getBotConfig(req.user!.id, platform);
       
       if (existingConfig) {
@@ -217,7 +247,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           token: encryptedToken,
           webhookUrl,
           settings: validatedData.settings || {},
-          isActive: true,
+          isActive: webhookRegistered,
         });
         res.json(updated);
       } else {
@@ -227,7 +257,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           token: encryptedToken,
           webhookUrl,
           settings: validatedData.settings || {},
-          isActive: true,
+          isActive: webhookRegistered,
         });
         res.json(config);
       }

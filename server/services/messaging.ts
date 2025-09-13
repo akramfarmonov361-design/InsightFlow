@@ -145,6 +145,92 @@ export class MessagingService {
     const baseUrl = process.env.WEBHOOK_BASE_URL || 'https://localhost:5000';
     return `${baseUrl}/api/webhooks/${platform}/${userId}`;
   }
+
+  async registerTelegramWebhook(token: string, webhookUrl: string): Promise<boolean> {
+    try {
+      const decryptedToken = this.decrypt(token);
+      const response = await fetch(`https://api.telegram.org/bot${decryptedToken}/setWebhook`, {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify({
+          url: webhookUrl,
+          allowed_updates: ['message'],
+        }),
+      });
+
+      const result = await response.json();
+      if (result.ok) {
+        console.log('Telegram webhook registered successfully:', webhookUrl);
+        return true;
+      } else {
+        console.error('Telegram webhook registration failed:', result);
+        return false;
+      }
+    } catch (error) {
+      console.error('Telegram webhook registration error:', error);
+      return false;
+    }
+  }
+
+  async registerWhatsAppWebhook(token: string, phoneNumberId: string, webhookUrl: string): Promise<boolean> {
+    try {
+      const decryptedToken = this.decrypt(token);
+      const response = await fetch(`https://graph.facebook.com/v18.0/${phoneNumberId}/webhooks`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${decryptedToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          callback_url: webhookUrl,
+          verify_token: 'whatsapp_verify_token',
+          fields: ['messages'],
+        }),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        console.log('WhatsApp webhook registered successfully:', webhookUrl);
+        return true;
+      } else {
+        console.error('WhatsApp webhook registration failed:', result);
+        return false;
+      }
+    } catch (error) {
+      console.error('WhatsApp webhook registration error:', error);
+      return false;
+    }
+  }
+
+  async registerInstagramWebhook(token: string, pageId: string, webhookUrl: string): Promise<boolean> {
+    try {
+      const decryptedToken = this.decrypt(token);
+      const response = await fetch(`https://graph.facebook.com/v18.0/${pageId}/subscriptions`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${decryptedToken}`,
+          'Content-Type': 'application/json',
+        },
+        body: JSON.stringify({
+          callback_url: webhookUrl,
+          verify_token: 'instagram_verify_token',
+          fields: ['messages'],
+        }),
+      });
+
+      const result = await response.json();
+      if (response.ok) {
+        console.log('Instagram webhook registered successfully:', webhookUrl);
+        return true;
+      } else {
+        console.error('Instagram webhook registration failed:', result);
+        return false;
+      }
+    } catch (error) {
+      console.error('Instagram webhook registration error:', error);
+      return false;
+    }
+  }
 }
 
 export const messagingService = new MessagingService();

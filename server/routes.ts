@@ -3,6 +3,7 @@ import { createServer, type Server } from "http";
 import { WebSocketServer, WebSocket } from "ws";
 import multer from "multer";
 import bcrypt from "bcryptjs";
+import jwt from "jsonwebtoken";
 import { storage } from "./storage";
 import { aiService } from "./services/ai";
 import { fileProcessor } from "./services/file-processor";
@@ -24,17 +25,45 @@ export async function registerRoutes(app: Express): Promise<Server> {
   const wss = new WebSocketServer({ server: httpServer, path: '/ws' });
   const clients = new Map<string, WebSocket>();
 
-  wss.on('connection', (ws, req) => {
-    const userId = new URL(req.url!, `http://${req.headers.host}`).searchParams.get('userId');
-    if (userId) {
-      clients.set(userId, ws);
-    }
-
-    ws.on('close', () => {
-      if (userId) {
-        clients.delete(userId);
+  wss.on('connection', async (ws, req) => {
+    try {
+      const url = new URL(req.url!, `http://${req.headers.host}`);
+      const token = url.searchParams.get('token');
+      
+      if (!token) {
+        console.error('WebSocket connection rejected: No token provided');
+        ws.close(1008, 'Authentication required');
+        return;
       }
-    });
+
+      // Verify JWT token
+      const decoded = jwt.verify(token, process.env.JWT_SECRET || 'fallback-secret') as any;
+      const user = await storage.getUser(decoded.userId);
+      
+      if (!user) {
+        console.error('WebSocket connection rejected: Invalid token');
+        ws.close(1008, 'Invalid token');
+        return;
+      }
+
+      const userId = user.id;
+      console.log(`WebSocket connection established for user: ${userId}`);
+      clients.set(userId, ws);
+
+      ws.on('close', () => {
+        console.log(`WebSocket connection closed for user: ${userId}`);
+        clients.delete(userId);
+      });
+
+      ws.on('error', (error) => {
+        console.error(`WebSocket error for user ${userId}:`, error);
+        clients.delete(userId);
+      });
+
+    } catch (error) {
+      console.error('WebSocket authentication error:', error);
+      ws.close(1008, 'Authentication failed');
+    }
   });
 
   // Helper function to send real-time messages

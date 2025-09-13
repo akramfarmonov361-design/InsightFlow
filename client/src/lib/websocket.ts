@@ -12,16 +12,24 @@ export function useWebSocket(userId: string | null, onMessage: (message: WebSock
   useEffect(() => {
     if (!userId) return;
 
+    const token = localStorage.getItem('token');
+    if (!token) {
+      console.error('No JWT token found for WebSocket connection');
+      return;
+    }
+
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
     const host = window.location.hostname;
-    const port = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
-    const wsUrl = `${protocol}//${host}:${port}/ws?userId=${userId}`;
+    const port = window.location.port;
+    const wsUrl = port 
+      ? `${protocol}//${host}:${port}/ws?token=${encodeURIComponent(token)}`
+      : `${protocol}//${host}/ws?token=${encodeURIComponent(token)}`;
     
     ws.current = new WebSocket(wsUrl);
     
     ws.current.onopen = () => {
       setIsConnected(true);
-      console.log('WebSocket connected');
+      console.log('WebSocket connected with authentication');
     };
     
     ws.current.onmessage = (event) => {
@@ -33,9 +41,13 @@ export function useWebSocket(userId: string | null, onMessage: (message: WebSock
       }
     };
     
-    ws.current.onclose = () => {
+    ws.current.onclose = (event) => {
       setIsConnected(false);
-      console.log('WebSocket disconnected');
+      if (event.code === 1008) {
+        console.error('WebSocket connection rejected: Authentication failed');
+      } else {
+        console.log('WebSocket disconnected');
+      }
     };
     
     ws.current.onerror = (error) => {

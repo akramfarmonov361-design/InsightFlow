@@ -107,9 +107,9 @@ export default function RegisterPage() {
                               placeholder="90 123 45 67" 
                               className="pl-16 h-12"
                               data-testid="input-phone"
-                              {...field}
+                              value={field.value?.replace('+998', '') || ''}
                               onChange={(e) => {
-                                const value = e.target.value.replace(/\D/g, '');
+                                const value = e.target.value.replace(/\D/g, '').slice(0, 9);
                                 field.onChange(`+998${value}`);
                               }}
                             />

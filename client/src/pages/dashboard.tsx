@@ -47,6 +47,12 @@ export default function Dashboard() {
     enabled: !!user,
   });
 
+  // Fetch bot configurations
+  const { data: telegramConfig } = useQuery({
+    queryKey: ['/api/bots', 'telegram', 'config'],
+    enabled: !!user,
+  });
+
   // File upload mutation
   const uploadFileMutation = useMutation({
     mutationFn: async (file: File) => {
@@ -251,10 +257,21 @@ export default function Dashboard() {
                   </CardTitle>
                 </CardHeader>
                 <CardContent>
-                  <Badge className="bg-green-100 text-green-800 mb-4">Faol</Badge>
-                  <p className="text-sm text-muted-foreground mb-4">
-                    Bot faol va xabarlarni qabul qilmoqda
-                  </p>
+                  {telegramConfig && (telegramConfig as any)?.isActive ? (
+                    <>
+                      <Badge className="bg-green-100 text-green-800 mb-4">Faol</Badge>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Bot faol va xabarlarni qabul qilmoqda
+                      </p>
+                    </>
+                  ) : (
+                    <>
+                      <Badge className="bg-yellow-100 text-yellow-800 mb-4">Sozlash</Badge>
+                      <p className="text-sm text-muted-foreground mb-4">
+                        Bot token kiritilmagan
+                      </p>
+                    </>
+                  )}
                   <Button variant="outline" className="w-full" data-testid="button-configure-telegram">
                     <i className="fas fa-cog mr-2"></i>
                     Sozlash

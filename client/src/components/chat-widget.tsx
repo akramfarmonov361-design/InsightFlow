@@ -24,8 +24,20 @@ export default function ChatWidget() {
   const messagesEndRef = useRef<HTMLDivElement>(null);
   const { toast } = useToast();
 
-  // WebSocket for real-time updates
-  useWebSocket('admin', (wsMessage) => {
+  // WebSocket for real-time updates - only for logged in admin users
+  const [user, setUser] = useState<any>(null);
+  
+  useEffect(() => {
+    const userData = localStorage.getItem('user');
+    if (userData) {
+      const parsedUser = JSON.parse(userData);
+      if (parsedUser.isAdmin) {
+        setUser(parsedUser);
+      }
+    }
+  }, []);
+
+  useWebSocket(user?.isAdmin ? user.id : null, (wsMessage) => {
     if (wsMessage.type === 'contact_reply' && wsMessage.data.reply) {
       const newMessage: Message = {
         id: `admin-${Date.now()}`,

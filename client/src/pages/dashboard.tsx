@@ -144,14 +144,14 @@ export default function Dashboard() {
         <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-4 gap-6 mb-8">
           <Card data-testid="card-stat-messages">
             <CardContent className="p-6 text-center">
-              <div className="text-3xl font-bold text-primary">{stats?.totalMessages || 0}</div>
+              <div className="text-3xl font-bold text-primary">{(stats as any)?.totalMessages || 0}</div>
               <div className="text-sm text-muted-foreground">Jami xabarlar</div>
             </CardContent>
           </Card>
           
           <Card data-testid="card-stat-conversations">
             <CardContent className="p-6 text-center">
-              <div className="text-3xl font-bold text-secondary">{stats?.activeConversations || 0}</div>
+              <div className="text-3xl font-bold text-secondary">{(stats as any)?.activeConversations || 0}</div>
               <div className="text-sm text-muted-foreground">Faol suhbatlar</div>
             </CardContent>
           </Card>
@@ -165,7 +165,7 @@ export default function Dashboard() {
           
           <Card data-testid="card-stat-platforms">
             <CardContent className="p-6 text-center">
-              <div className="text-3xl font-bold text-primary">{stats?.platforms || 0}</div>
+              <div className="text-3xl font-bold text-primary">{(stats as any)?.platforms || 0}</div>
               <div className="text-sm text-muted-foreground">Ulangan platform</div>
             </CardContent>
           </Card>
@@ -193,15 +193,15 @@ export default function Dashboard() {
                   <div className="p-4 border border-border rounded-lg">
                     <div className="flex items-center justify-between mb-4">
                       <div>
-                        <h4 className="font-semibold" data-testid="text-kb-filename">{knowledgeBase.filename}</h4>
+                        <h4 className="font-semibold" data-testid="text-kb-filename">{(knowledgeBase as any).filename}</h4>
                         <p className="text-sm text-muted-foreground">
-                          {knowledgeBase.fileType.toUpperCase()} • {Math.round(knowledgeBase.size / 1024)}KB
+                          {(knowledgeBase as any).fileType.toUpperCase()} • {Math.round((knowledgeBase as any).size / 1024)}KB
                         </p>
                       </div>
                       <Badge className="bg-green-100 text-green-800">Faol</Badge>
                     </div>
                     <p className="text-sm text-muted-foreground">
-                      Yuklangan: {new Date(knowledgeBase.createdAt).toLocaleDateString('uz-UZ')}
+                      Yuklangan: {new Date((knowledgeBase as any).createdAt).toLocaleDateString('uz-UZ')}
                     </p>
                   </div>
                 ) : (
@@ -308,9 +308,9 @@ export default function Dashboard() {
                 <CardTitle>So'nggi suhbatlar</CardTitle>
               </CardHeader>
               <CardContent>
-                {conversations && conversations.length > 0 ? (
+                {conversations && (conversations as any).length > 0 ? (
                   <div className="space-y-4">
-                    {conversations.map((conv: any) => (
+                    {(conversations as any).map((conv: any) => (
                       <div 
                         key={conv.id} 
                         className="p-4 border border-border rounded-lg hover:bg-muted/50 cursor-pointer"

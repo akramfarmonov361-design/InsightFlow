@@ -255,7 +255,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           userId,
           platform: 'telegram',
           platformUserId: webhookData.senderId,
-          platformUsername: webhookData.senderName,
+          platformUsername: webhookData.senderName || null,
           lastMessage: webhookData.message,
           messageCount: 0,
         });
@@ -267,6 +267,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         isFromUser: true,
         content: webhookData.message,
         language,
+        aiModel: null,
       });
 
       await storage.createMessage({

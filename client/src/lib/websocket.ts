@@ -13,7 +13,9 @@ export function useWebSocket(userId: string | null, onMessage: (message: WebSock
     if (!userId) return;
 
     const protocol = window.location.protocol === "https:" ? "wss:" : "ws:";
-    const wsUrl = `${protocol}//${window.location.host}/ws?userId=${userId}`;
+    const host = window.location.hostname;
+    const port = window.location.port || (window.location.protocol === "https:" ? "443" : "80");
+    const wsUrl = `${protocol}//${host}:${port}/ws?userId=${userId}`;
     
     ws.current = new WebSocket(wsUrl);
     

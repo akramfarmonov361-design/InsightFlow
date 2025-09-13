@@ -10,7 +10,7 @@ import { fileProcessor } from "./services/file-processor";
 import { messagingService } from "./services/messaging";
 import { emailService } from "./services/email";
 import { authenticateToken, requireAdmin, generateToken, type AuthRequest } from "./middleware/auth";
-import { insertUserSchema, loginSchema, insertContactLogSchema, insertBotConfigSchema } from "@shared/schema";
+import { insertUserSchema, loginSchema, insertContactLogSchema, insertBotConfigSchema, telegramConfigSchema, whatsappConfigSchema, instagramConfigSchema } from "@shared/schema";
 
 // Configure multer for file uploads
 const upload = multer({ 
@@ -190,13 +190,24 @@ export async function registerRoutes(app: Express): Promise<Server> {
   app.post("/api/bots/:platform/config", authenticateToken, async (req: AuthRequest, res) => {
     try {
       const platform = req.params.platform;
-      const { token, settings } = req.body;
-
-      if (!token) {
-        return res.status(400).json({ message: "Token is required" });
+      
+      // Validate request body based on platform
+      let validatedData;
+      switch (platform) {
+        case 'telegram':
+          validatedData = telegramConfigSchema.parse(req.body);
+          break;
+        case 'whatsapp':
+          validatedData = whatsappConfigSchema.parse(req.body);
+          break;
+        case 'instagram':
+          validatedData = instagramConfigSchema.parse(req.body);
+          break;
+        default:
+          return res.status(400).json({ message: "Unsupported platform" });
       }
 
-      const encryptedToken = messagingService.encrypt(token);
+      const encryptedToken = messagingService.encrypt(validatedData.token);
       const webhookUrl = messagingService.generateWebhookUrl(platform, req.user!.id);
 
       const existingConfig = await storage.getBotConfig(req.user!.id, platform);
@@ -205,7 +216,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
         const updated = await storage.updateBotConfig(existingConfig.id, {
           token: encryptedToken,
           webhookUrl,
-          settings: settings || {},
+          settings: validatedData.settings || {},
           isActive: true,
         });
         res.json(updated);
@@ -215,7 +226,7 @@ export async function registerRoutes(app: Express): Promise<Server> {
           platform,
           token: encryptedToken,
           webhookUrl,
-          settings: settings || {},
+          settings: validatedData.settings || {},
           isActive: true,
         });
         res.json(config);

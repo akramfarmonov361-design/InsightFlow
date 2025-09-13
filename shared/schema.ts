@@ -158,6 +158,27 @@ export const loginSchema = z.object({
   password: z.string().min(1),
 });
 
+// Platform configuration schemas
+export const telegramConfigSchema = z.object({
+  token: z.string().min(10, "Bot token kiritilishi shart"),
+  settings: z.record(z.any()).optional().default({}),
+});
+
+export const whatsappConfigSchema = z.object({
+  token: z.string().min(10, "Access token kiritilishi shart"),
+  settings: z.object({
+    phoneNumberId: z.string().min(5, "Phone Number ID kiritilishi shart"),
+    businessAccountId: z.string().min(5, "Business Account ID kiritilishi shart"),
+  }),
+});
+
+export const instagramConfigSchema = z.object({
+  token: z.string().min(10, "Access token kiritilishi shart"),  
+  settings: z.object({
+    pageId: z.string().min(5, "Page ID kiritilishi shart"),
+  }),
+});
+
 // Types
 export type User = typeof users.$inferSelect;
 export type InsertUser = z.infer<typeof insertUserSchema>;
@@ -172,3 +193,8 @@ export type InsertBotConfig = z.infer<typeof insertBotConfigSchema>;
 export type AIConfig = typeof aiConfigs.$inferSelect;
 export type MarketingMessage = typeof marketingMessages.$inferSelect;
 export type LoginRequest = z.infer<typeof loginSchema>;
+
+// Platform configuration types
+export type TelegramConfigData = z.infer<typeof telegramConfigSchema>;
+export type WhatsAppConfigData = z.infer<typeof whatsappConfigSchema>;
+export type InstagramConfigData = z.infer<typeof instagramConfigSchema>;
